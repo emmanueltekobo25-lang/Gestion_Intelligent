@@ -1,47 +1,31 @@
-name: Build Android APK
-
-# Génère l'APK Focusly dans le cloud : aucun SDK Android à installer sur ta machine.
-# Lance-le depuis l'onglet "Actions" > "Build Android APK" > "Run workflow",
-# puis télécharge l'artefact "focusly-apk" en bas de la page d'exécution.
+name: Build Android APK 2
 
 on:
-  workflow_dispatch:
   push:
-    tags:
-      - "v*"
+    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
-  apk:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout du code
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Configurer Java 17
+        uses: actions/setup-java@v4
         with:
-          node-version: 20
-          cache: npm
+          java-version: '17'
+          distribution: 'temurin'
 
-      - name: Installer les dépendances
-        run: npm ci
+      - name: Rendre Gradle exécutable
+        run: chmod +x gradlew || true
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
+      - name: Compiler APK
+        run: ./gradlew assembleDebug
 
-      - name: Préparer le SDK Android
-        uses: android-actions/setup-android@v3
-
-      - name: Construire la version hors-ligne + projet Android
-        run: node scripts/build-mobile.mjs
-
-      - name: Compiler l'APK
-        run: ./gradlew assembleDebug --no-daemon
-        working-directory: android
-
-      - name: Publier l'APK
+      - name: Televerser l'APK
         uses: actions/upload-artifact@v4
         with:
-          name: focusly-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          name: Mon-APK-Debug
+          path: app/build/outputs/apk/debug/app-debug.apk
