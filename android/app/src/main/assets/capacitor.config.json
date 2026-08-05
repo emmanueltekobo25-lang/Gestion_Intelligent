@@ -1,0 +1,11 @@
+{
+	"appId": "com.focusly.app",
+	"appName": "Focusly",
+	"webDir": "out",
+	"android": {
+		"allowMixedContent": false
+	},
+	"server": {
+		"androidScheme": "https"
+	}
+}
